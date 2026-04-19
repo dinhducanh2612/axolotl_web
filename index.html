@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Năng lượng của Axolotl</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap');
+        
+        body { background-color: #000; color: white; font-family: 'Lexend', sans-serif; overflow: hidden; touch-action: manipulation; transition: background 0.1s; }
+        .light-on { background-color: #fff9e6 !important; color: #333 !important; }
+        
+        @keyframes flicker {
+            0% { background-color: #000; }
+            10% { background-color: #fff9e6; }
+            20% { background-color: #000; }
+            30% { background-color: #fff9e6; }
+            40% { background-color: #000; }
+            50% { background-color: #fff9e6; }
+            100% { background-color: #fff9e6; }
+        }
+        .flicker-active { animation: flicker 0.6s ease-in-out forwards; }
+
+        #touch-zone {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 120px; height: 250px; display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; z-index: 100;
+        }
+
+        #light-cord-container { transform-origin: top center; animation: swing 3s ease-in-out infinite; }
+        @keyframes swing { 0% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } 100% { transform: rotate(3deg); } }
+
+        #light-cord { width: 4px; height: 160px; background: #444; position: relative; transition: height 0.3s; }
+        #light-cord::after {
+            content: ''; width: 28px; height: 40px; background: #666; position: absolute; 
+            bottom: -35px; left: -12px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        .pull-active { height: 210px !important; }
+
+        @keyframes spinFast {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin-fast { animation: spinFast 0.5s linear infinite !important; }
+
+        #axolotl-container {
+            transform: scale(0.1); 
+            transition: transform 7s cubic-bezier(0.25, 0.1, 0.25, 1); 
+            opacity: 0;
+            will-change: transform;
+        }
+        
+        .zoom-active { transform: scale(5) !important; opacity: 1 !important; } 
+        .zoom-normal { transform: scale(1) !important; opacity: 1 !important; transition: transform 1.5s ease-in-out !important; } 
+
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center h-screen p-6 text-center">
+
+    <div id="touch-zone" onmousedown="handleStart()" ontouchstart="handleStart()">
+        <div id="light-cord-container">
+            <div id="light-cord"></div>
+        </div>
+        <p class="text-gray-500 text-xs mt-16 font-bold tracking-widest animate-pulse">KÉO DÂY ĐÈN</p>
+    </div>
+
+    <div id="main-content" class="hidden flex flex-col-reverse items-center w-full">
+        <div id="axolotl-container" class="h-64 flex items-center justify-center mb-8">
+            <img id="axolotl-img" src="" class="w-56 h-56 object-contain transition-opacity duration-300">
+        </div>
+
+        <div id="final-action" class="hidden fade-in mb-8">
+            <a href="https://www.facebook.com/profile.php?id=61582759532536" class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-2xl font-bold shadow-xl inline-block active:scale-95 transition-transform">
+                Lượn 1 vòng nhỉ
+            </a>
+        </div>
+
+        <div id="text-box" class="text-xl font-bold mb-10 min-h-[80px] max-w-sm px-4"></div>
+    </div>
+
+    <script>
+        const texts = [
+            { t: "Ai vậy? ", img: "images1.png" },
+            { t: "Chào cậu! ", img: "images2.png" },
+            { t: "Để mình nhảy cho cậu xem nhé! 💃", img: "gif1.gif" },
+            { t: "Chúc cậu 1 ngày nhiều niềm vui nhoaaaaaaa ✨", img: "gif2.gif" },
+            { t: "Mình ở đây để nạp năng lượng cho cậu...", img: "images2.png" },
+            { t: "Cậu muốn nghe chuyện cười không? ", img: "images4.png" },
+            { t: "Quán bar bán toàn chuối thì được gọi là gì?.... ", img: "images4.png" },
+            { t: "Bar..nana...", img: "images5.png" },
+            { t: "Nếu cậu thích chuyện cười có thể vào shop này vài món để mình mua mấy con cá nhá 🐟", img: "images6.png" },
+            { t: "Cảm ơn cậu nhoaa hiii, chúc cậu học vui dẻ nha! ❤️", img: "images8.jpg" }
+        ];
+
+        let currentStep = 0;
+        let isActivated = false;
+
+        function handleStart() {
+            if (isActivated) return;
+            isActivated = true;
+
+            const cord = document.getElementById('light-cord');
+            const container = document.getElementById('light-cord-container');
+            
+            container.style.animation = 'none';
+            cord.classList.add('pull-active');
+            
+            setTimeout(() => {
+                document.body.classList.add('flicker-active');
+                
+                setTimeout(() => {
+                    document.body.classList.remove('flicker-active');
+                    document.body.classList.add('light-on');
+                    
+                    document.getElementById('touch-zone').style.display = 'none';
+                    document.getElementById('main-content').classList.remove('hidden');
+                    
+                    const axoContainer = document.getElementById('axolotl-container');
+                    const imgBox = document.getElementById('axolotl-img');
+                    
+                    imgBox.src = "images3.png"; 
+                    axoContainer.style.opacity = 1;
+                    axoContainer.style.transform = "scale(1)"; 
+
+                    setTimeout(() => {
+                        document.getElementById('text-box').innerText = texts[0].t;
+                        document.getElementById('text-box').classList.add('fade-in');
+                        imgBox.src = texts[0].img;
+                        axoContainer.classList.add('zoom-active');
+
+                        setTimeout(() => {
+                            currentStep = 1; 
+                            showStep();
+                        }, 8500); 
+
+                    }, 3000);
+
+                }, 600); 
+            }, 300);
+        }
+
+        function showStep() {
+            const textBox = document.getElementById('text-box');
+            const imgBox = document.getElementById('axolotl-img');
+            const axoContainer = document.getElementById('axolotl-container');
+
+            if (currentStep < texts.length) {
+                // CHỈ LÀM MỜ TEXT
+                textBox.style.opacity = 0;
+                textBox.classList.remove('fade-in');
+                
+                // ẢNH GIỮ NGUYÊN (Không đổi opacity), chỉ xóa spin nếu có
+                imgBox.classList.remove('spin-fast');
+
+                setTimeout(() => {
+                    // Cập nhật nội dung ngay lập tức
+                    textBox.innerText = texts[currentStep].t;
+                    imgBox.src = texts[currentStep].img;
+                    
+                    // Chỉ cho Text Fade In
+                    textBox.classList.add('fade-in');
+                    textBox.style.opacity = 1;
+                    
+                    let delay = 3500; 
+
+                    if (currentStep === 1) {
+                        axoContainer.classList.remove('zoom-active');
+                        axoContainer.classList.add('zoom-normal');
+                    } 
+                    else if (currentStep === 4) {
+                        imgBox.classList.add('spin-fast');
+                        delay = 4000;
+                    }
+                    else if (currentStep === 6) {
+                        delay = 8000; // Thời gian chờ 8s cho câu hỏi chuối
+                    }
+
+                    currentStep++;
+                    setTimeout(showStep, delay); 
+                }, 400); // Khoảng thời gian rất ngắn để tạo cảm giác text nhảy mượt
+
+            } else {
+                document.getElementById('final-action').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
